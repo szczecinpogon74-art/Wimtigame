@@ -13,6 +13,8 @@ const rooms=new Map();let nid=1;
 const srv=http.createServer((q,r)=>{
   if(q.url==='/health'){r.writeHead(200);return r.end('ok')}
   if(q.url==='/'||q.url.startsWith('/?')||q.url==='/index.html'){r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return fs.createReadStream(path.join(__dirname,'index.html')).pipe(r)}
+  const T={'/manifest.webmanifest':'application/manifest+json','/sw.js':'text/javascript','/icon-192.png':'image/png','/icon-512.png':'image/png'};
+  if(T[q.url]){const f=path.join(__dirname,q.url.slice(1));if(fs.existsSync(f)){r.writeHead(200,{'Content-Type':T[q.url]});return fs.createReadStream(f).pipe(r)}}
   r.writeHead(404);r.end();
 });
 const wss=new WebSocketServer({server:srv,maxPayload:4096});
